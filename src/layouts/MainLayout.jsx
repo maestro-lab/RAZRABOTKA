@@ -7,7 +7,7 @@ export default function MainLayout() {
 
   return (
     <div className="page">
-      <header className="dashboard-header dashboard-header-new">
+      <header className="dashboard-header">
         <div className="dashboard-brand">
           <h1>Users Dashboard</h1>
           <p>Панель управления пользователями</p>
@@ -15,22 +15,18 @@ export default function MainLayout() {
 
         <div className="header-controls">
           <nav className="dashboard-nav">
-            <Link to="/" className={location.pathname === "/" ? "active" : ""}>
+            <Link
+              to="/"
+              className={location.pathname === "/" ? "active" : ""}
+            >
               Главная
             </Link>
 
             <Link
               to="/users"
-              className={location.pathname === "/users" ? "active" : ""}
+              className={location.pathname.startsWith("/users") ? "active" : ""}
             >
               Пользователи
-            </Link>
-
-            <Link
-              to="/favorites"
-              className={location.pathname === "/favorites" ? "active" : ""}
-            >
-              Избранное
             </Link>
           </nav>
 

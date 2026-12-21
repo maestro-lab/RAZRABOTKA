@@ -5,7 +5,6 @@ import { getUsers } from "../api/users.js";
 import { Button, Input } from "../ui-kit/components/index.js";
 
 const PAGE_SIZE = 10;
-const FAVORITES_KEY = "dashboard-favorites";
 
 export default function Users() {
   const [users, setUsers] = useState([]);
@@ -16,24 +15,12 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
-    } catch {
-      return [];
-    }
-  });
-
   useEffect(() => {
     getUsers()
       .then(setUsers)
       .catch((err) => setError(err.message || "Ошибка загрузки пользователей"))
       .finally(() => setLoading(false));
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-  }, [favorites]);
 
   const filteredUsers = useMemo(() => {
     const query = search.toLowerCase().trim();
@@ -77,14 +64,6 @@ export default function Users() {
     setPage(1);
   }
 
-  function toggleFavorite(id) {
-    setFavorites((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    );
-  }
-
   function sortLabel(field, label) {
     if (sortBy !== field) return label;
     return `${label} ${sortOrder === "asc" ? "↑" : "↓"}`;
@@ -98,7 +77,9 @@ export default function Users() {
     return (
       <div className="dashboard-message dashboard-error">
         <p>{error}</p>
-        <Button onClick={() => window.location.reload()}>Повторить</Button>
+        <Button onClick={() => window.location.reload()}>
+          Повторить
+        </Button>
       </div>
     );
   }
@@ -189,22 +170,12 @@ export default function Users() {
                 </td>
 
                 <td>
-                  <div className="table-actions">
-                    <button
-                      className={`table-favorite ${favorites.includes(user.id) ? "is-favorite" : ""}`}
-                      onClick={() => toggleFavorite(user.id)}
-                      title="Избранное"
-                    >
-                      {favorites.includes(user.id) ? "★" : "☆"}
-                    </button>
-
-                    <Link
-                      className="table-details-link"
-                      to={`/users/${user.id}`}
-                    >
-                      Открыть
-                    </Link>
-                  </div>
+                  <Link
+                    className="table-details-link"
+                    to={`/users/${user.id}`}
+                  >
+                    Открыть
+                  </Link>
                 </td>
               </tr>
             ))}
